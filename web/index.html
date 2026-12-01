@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <script src="/oris-media.js" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ORIS</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2064%2064%22%20fill%3D%22none%22%3E%3Cpath%20fill%3D%22%23102a3e%22%20stroke%3D%22%2373e7fb%22%20stroke-width%3D%223%22%20d%3D%22m32%203%2025%2014v29L32%2061%207%2046V17Z%22/%3E%3Cellipse%20cx%3D%2232%22%20cy%3D%2232%22%20rx%3D%2217%22%20ry%3D%229%22%20stroke%3D%22%2365dcf9%22%20stroke-width%3D%223%22%20transform%3D%22rotate%28-42%2032%2032%29%22/%3E%3Ccircle%20cx%3D%2232%22%20cy%3D%2232%22%20r%3D%225%22%20fill%3D%22%23c0f6ff%22/%3E%3C/svg%3E">
+<style>
+  :root { --bg:#0f1115; --panel:#171a21; --ligne:#262b36; --texte:#e7e9ee; --doux:#8b93a5; --accent:#4f8cff; --ok:#3fb950; --ko:#f0883e; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f6f7f9; --panel:#fff; --ligne:#e3e6eb; --texte:#1b1f27; --doux:#667085; } }
+  * { box-sizing:border-box } body { margin:0; background:var(--bg); color:var(--texte); font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  .app { max-width:860px; margin:0 auto; padding:16px; display:flex; flex-direction:column; height:100dvh; gap:12px; }
+  header { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  h1 { font-size:18px; margin:0 8px 0 0; letter-spacing:.08em; }
+  .puce { font-size:12px; padding:2px 8px; border-radius:99px; border:1px solid var(--ligne); color:var(--doux); }
+  .puce.ok::before { content:"● "; color:var(--ok) } .puce.ko::before { content:"● "; color:var(--ko) }
+  nav { margin-left:auto; display:flex; gap:4px; flex-wrap:wrap; } nav button { background:none; border:1px solid var(--ligne); color:var(--doux); border-radius:8px; padding:4px 10px; cursor:pointer; }
+  nav button.on { color:var(--texte); border-color:var(--accent); }
+  main { flex:1; overflow-y:auto; background:var(--panel); border:1px solid var(--ligne); border-radius:12px; padding:12px; }
+  .msg { margin:8px 0; max-width:85%; padding:8px 12px; border-radius:12px; white-space:pre-wrap; }
+  .moi { margin-left:auto; background:var(--accent); color:#fff; } .oris { background:var(--bg); border:1px solid var(--ligne); }
+  .notif { border-left:3px solid var(--ko); }
+  .conf { margin-top:8px; display:flex; gap:8px; } .conf button { padding:6px 14px; border-radius:8px; border:1px solid var(--ligne); background:var(--panel); color:var(--texte); cursor:pointer; }
+  .conf button.oui { background:var(--ok); border-color:var(--ok); color:#fff; } .conf button:disabled { opacity:.5; cursor:default; }
+  .outils { display:flex; gap:6px; flex-wrap:wrap; align-items:center; } .outils button { background:none; border:1px solid var(--ligne); color:var(--doux); border-radius:8px; padding:3px 10px; cursor:pointer; font-size:13px; }
+  .outils button.on { color:var(--texte); border-color:var(--ok); }
+  .meta { font-size:11px; color:var(--doux); margin-top:4px; } details { margin-top:6px; } summary { cursor:pointer; color:var(--doux); font-size:13px; }
+  pre { white-space:pre-wrap; margin:6px 0 0; font:13px/1.45 ui-monospace,Consolas,monospace; }
+  form { display:flex; gap:8px; } input[type=text] { flex:1; min-width:0; padding:12px; border-radius:10px; border:1px solid var(--ligne); background:var(--panel); color:var(--texte); font-size:15px; }
+  .micro { width:48px; height:48px; border-radius:50%; border:none; background:var(--accent); color:#fff; font-size:20px; cursor:pointer; flex:none; }
+  .micro.rec { background:#e5484d; animation:p 1s infinite; } @keyframes p { 50% { opacity:.6 } }
+  .envoi { padding:0 16px; border-radius:10px; border:1px solid var(--ligne); background:var(--panel); color:var(--texte); cursor:pointer; }
+  table { width:100%; border-collapse:collapse; font-size:14px; } td { padding:6px 4px; border-bottom:1px solid var(--ligne); vertical-align:top; }
+  td button { background:none; border:1px solid var(--ligne); color:var(--doux); border-radius:6px; cursor:pointer; margin:1px; }
+  .aide { color:var(--doux); font-size:13px; } label { color:var(--doux); font-size:13px; display:flex; gap:6px; align-items:center; }
+  :root {color-scheme:dark;--bg:#040c16;--panel:#091725;--ligne:#224052;--doux:#a0b9ca;--texte:#e1f4ff;--accent:#16749a}
+  body {background:radial-gradient(ellipse at 28% 38%,#0b2436,transparent 50%),var(--bg)}
+  .app {max-width:1450px;min-height:640px;padding:clamp(12px,2vw,32px)}
+  .station {display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:0}
+  .station canvas {width:min(95%,52vh);aspect-ratio:1;max-width:520px}
+  .station p {font-size:13px;color:var(--doux);text-align:center;margin:4px}
+  h1 {letter-spacing:.24em} main {min-height:160px;background:linear-gradient(140deg,#0b1c2c,#07121e)}
+  @media(min-width:820px){.app{display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,.9fr);grid-template-rows:auto 1fr auto auto}
+  header,.outils{grid-column:1/-1}.station{grid-row:2/4}.app main,.app form{grid-column:2}}
+  @media(max-width:819px){.station canvas{width:min(36vw,19vh)}}
+  @media(prefers-reduced-motion:reduce){.micro.rec{animation:none}}
+.modules{display:flex;gap:12px;flex-direction:column}.modules button,#detail{background:linear-gradient(140deg,#102638,#071421);border:1px solid var(--ligne);border-radius:12px;color:var(--texte);padding:14px;text-align:left}
+.modules button{cursor:grab}.modules strong,.modules small{display:block}.modules small{color:var(--doux)}.squelette{width:100%;display:block}.squelette[hidden],#detail[hidden]{display:none}.station.survol{outline:1px solid #72e9ff}.station #detail{width:100%;max-height:64vh;overflow:auto}#detail h2{margin-top:0}.station #detail canvas{width:100%}.station details{color:var(--doux);font-size:13px}
+@media(min-width:820px){.app{grid-template-columns:minmax(155px,.55fr) minmax(200px,1.15fr) minmax(285px,1fr)}.modules{grid-column:1;grid-row:2/4}.station{grid-column:2}.app main,.app form{grid-column:3}}
+@media(max-width:819px){.modules{flex-direction:row}.modules button{flex:1}.modules canvas{height:65px;object-fit:contain}.app{height:auto;min-height:100dvh}.app main{max-height:55vh}}
+
+.app{height:auto;min-height:95dvh;max-width:1600px;margin:auto;gap:14px}
+body{background:radial-gradient(ellipse at 50% 22%,#0a2335,transparent 48%),#050d16}
+header{border-bottom:1px solid #223444;padding:0 0 12px;gap:12px;position:relative}
+h1{display:flex;align-items:center;gap:10px;font-size:23px}h1 svg{width:37px;height:37px}
+button,summary{font:inherit}button:focus-visible,summary:focus-visible{outline:2px solid #8ee6fb;outline-offset:3px}
+header button,.settings summary,#detail button,#gestes{background:#102130;border:1px solid #294050;color:#deeff8;border-radius:7px;padding:6px 11px;cursor:pointer}
+#mode[aria-pressed=true]{color:#f7ca86;border-color:#8b6c38}.settings summary{list-style:none}
+.menu{position:absolute;z-index:5;top:100%;right:0;width:min(345px,94vw);background:#0d1c2a;border:1px solid #305064;border-radius:10px;padding:16px;box-shadow:0 12px 36px #0009}
+.menu .outils{gap:10px;margin-bottom:15px}.menu .outils label{width:100%}
+.modules{gap:9px;min-width:0}.modules button[data-module]{text-align:left;background:linear-gradient(135deg,#0e2131,#091522);border-color:#24394b;border-radius:10px;padding:13px 15px}
+.modules strong{font-size:14px;color:#cfeaf5;display:flex;align-items:center;gap:8px}.modules strong:before{content:"";display:inline-block;width:6px;height:6px;border:1px solid #62cee7;transform:rotate(45deg)}
+.apercu{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;color:#a5bac8;white-space:pre-line;line-height:1.5;font-size:13px;margin-top:8px}
+#contenu-module{white-space:pre-line}#contenu-module article{border-top:1px solid #254051;padding:.6rem 0}#contenu-module small{display:block;color:#aac0ce}
+.station canvas#noyau{max-height:38vh;max-width:100%;width:auto}.station canvas[hidden]{display:none}
+.station{min-width:0}.station #detail{max-height:48vh}.station p{font-size:12px}
+#vue{min-height:130px;max-height:38vh}body>details{max-width:1500px;margin:12px auto!important;padding:8px 20px}
+@media(min-width:820px){.app{display:grid;grid-template-columns:minmax(160px,.72fr) minmax(300px,1.6fr) minmax(175px,.82fr);grid-template-rows:auto minmax(260px,1fr) minmax(130px,.5fr) auto;align-content:start}.app header{grid-area:1/1/2/4}.modules{grid-area:2/1/5/2}.modules.droite{grid-area:2/3/5/4}.station{grid-area:2/2/3/3}.app main{grid-area:3/2/4/3}.app #f{grid-area:4/2/5/3}}
+@media(max-width:819px){.modules{display:grid;grid-template-columns:1fr 1fr}.modules #gestes{grid-column:1;grid-row:2}.modules [data-module=meteo]{grid-column:2;grid-row:1/3}.app{display:flex}.app header nav{order:5;width:100%}.station{order:1}.droite{order:4}#vue,#f{order:3}.station canvas#noyau{height:20vh}}
+
+/* Console ORIS : fond optique, instruments latéraux et espace de lecture. */
+:root{--panel:#091620;--ligne:#29414c;--accent:#106984;--texte:#edf8fa;--doux:#abc1ca}
+body{background-color:#04090e;background-image:radial-gradient(ellipse at 50% 34%,#0c263474,transparent 50%),radial-gradient(#274451 0.7px,transparent 0.9px);background-size:auto,26px 26px}
+.app{gap:clamp(12px,1.5vw,24px)}
+header{padding-block:5px 16px}
+h1{font:650 24px/1.1 Consolas,monospace;letter-spacing:.24em}
+header nav button{background:transparent;border-color:transparent}
+header nav button.on{background:#10313e;color:#a2f4ff;border-color:#326575}
+button,.settings summary{touch-action:manipulation}
+header button,.settings summary,#detail button,td button{min-height:40px}
+button:active:enabled{transform:translateY(1px)}
+.modules button[data-module]{position:relative;border-radius:3px 14px 3px 3px;background:linear-gradient(115deg,#10232c,#071118);border-color:#243c47;padding:16px 18px;cursor:pointer}
+.modules strong{font-size:16px;font-weight:600}
+.modules strong:before{width:15px;height:2px;border:0;background:#4ed9e9;transform:none}
+.modules button[aria-pressed=true]{border-color:#49c3d8;background:#0d2c38}
+@media(hover:hover){button:enabled:hover,.modules button[data-module]:hover,.settings summary:hover{border-color:#4cb7cc;background-color:#16323e}}
+.station canvas#noyau{height:min(48vh,450px);max-height:none}
+#activite{font:12px Consolas,monospace;letter-spacing:.14em;color:#9be5ed}
+#vue,.station #detail{border-radius:8px;border:1px solid var(--ligne);background:#08131cf5;padding:clamp(16px,2vw,32px);overflow-wrap:anywhere}
+#vue:has(>.aide:only-child){min-height:75px}
+#f{align-items:center;padding:7px;background:#09151d;border:1px solid #36525e;border-radius:12px}
+#f input{font-size:16px;background:transparent;border:0}
+.envoi,#agir-module{background:#99e9ef;color:#06212b;font-weight:650;min-height:44px}
+.station #detail{align-self:stretch;max-height:65vh}
+#detail h2,#vue h2{font-size:clamp(23px,3vw,37px);letter-spacing:-.045em;font-weight:550;margin:0 0 18px}
+#contenu-module article{padding:14px 0}
+#contenu-module article small{font-size:14px;line-height:1.6;margin-top:4px}
+#detail[data-module=agenda] article{border-left:2px solid #50c2ce;padding-left:16px;margin-left:4px}
+#detail[data-module=mails] article button{width:100%;text-align:left;background:transparent;color:#bceffa;border:0;padding:0;font-weight:600}
+#detail[data-module=mails] article button:disabled{color:var(--texte)}
+#detail>button{margin-top:16px}
+td{padding:12px 6px}
+@media(min-width:820px){
+.app:has(#detail:not([hidden])) .station,.app[data-page]:not([data-page=conv]) main{grid-area:2/1/4/3}
+.app:has(#detail:not([hidden])) .station{justify-content:flex-start}
+.app:has(#detail:not([hidden])) .modules:not(.droite),.app:has(#detail:not([hidden])) main:has(>.aide:only-child),.app[data-page]:not([data-page=conv]) .modules:not(.droite),.app[data-page]:not([data-page=conv]) .station{display:none}
+.app:has(#detail:not([hidden])) main:not(:has(>.aide:only-child)){grid-area:4/1/5/3}
+.app:has(#detail:not([hidden])) #f{grid-area:5/1/6/3}
+.app[data-page]:not([data-page=conv]) main{max-height:70vh}
+}
+@media(max-width:819px){
+.app{min-width:0}.app .station{order:0}.app #vue,.app #f{order:2}.modules:not(.droite){order:4}.modules.droite{order:1}
+.app header nav{flex-wrap:nowrap;overflow:auto}.app nav button{flex:1;padding-inline:6px}
+.app[data-page]:not([data-page=conv]) .station,.app[data-page]:not([data-page=conv]) .modules{display:none}
+.station canvas#noyau{height:30vh}.modules button[data-module]{padding:12px}.apercu{-webkit-line-clamp:2}
+#f{padding-bottom:max(7px,env(safe-area-inset-bottom))}
+}
+@media(prefers-reduced-motion:reduce){.micro.rec{animation:none}}
+#detail[data-module=agenda] h3{font:600 14px Consolas,monospace;color:#8ae4ed;margin:20px 0 8px}
+#detail[data-module=agenda] article{display:grid;grid-template-columns:minmax(76px,auto) 1fr;align-items:baseline;gap:16px}
+#detail[data-module=agenda] small{grid-column:1;grid-row:1;color:#a4ced6;font-variant-numeric:tabular-nums}
+#detail[data-module=agenda] strong{grid-column:2}
+#vue:has(>.conversation-vide){display:none}
+@media(min-width:820px){
+  .app:has(.conversation-vide){grid-template-rows:auto minmax(360px,1fr) 0 auto;row-gap:12px;min-height:min(90dvh,850px)}
+}
+#micro{width:auto;min-width:48px;padding-inline:14px;border-radius:8px;font-size:15px;font-weight:600}
+#micro.rec{outline:2px solid #ff9b9e}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none"><path fill="#102a3e" stroke="#73e7fb" stroke-width="3" d="m32 3 25 14v29L32 61 7 46V17Z"/><ellipse cx="32" cy="32" rx="17" ry="9" stroke="#65dcf9" stroke-width="3" transform="rotate(-42 32 32)"/><circle cx="32" cy="32" r="5" fill="#c0f6ff"/></svg>ORIS</h1>
+
+    <nav>
+      <button data-vue="conv" class="on">Conversation</button>
+      <button data-vue="rappels">Rappels</button>
+      <button data-vue="memoire">Mémoire</button>
+      <button data-vue="journal">Journal</button>
+    </nav>
+<button type="button" id="couper-micro" disabled>Micro…</button><button type="button" id="mode" onclick="action('/api/mode', { discret: !modeDiscret })" title="Basculer entre écoute disponible et mode discret.">Mode vocal…</button><details class="settings"><summary>Réglages</summary><div class="menu">  <div class="outils">
+    <label><input type="checkbox" id="lire" checked> Lire les réponses à voix haute</label>
+    
+    <button type="button" onclick="action('/api/reveil/test')" title="Musique qui monte doucement, puis briefing">Tester le réveil</button>
+    <button type="button" onclick="action('/api/reveil/stop')">Arrêter le réveil</button>
+    
+  </div><div id="etat">Connexion…</div></div></details></header>
+  <aside class="modules" aria-label="Modules">
+    <button draggable="true" data-module="main"><strong>Suivi de la main</strong><canvas width="320" height="210" class="squelette"></canvas><small id="suivi">Caméra arrêtée</small></button><button type="button" id="gestes" onclick="action('/api/gestes', { active: !gestesActifs })" title="F8 pour calibrer les quatre coins. F9 pour créer et éditer tes signes. Index fléchi = clic. Pince = maintien. La caméra ne s'allume que si tu actives ce bouton ; aucune image n'est enregistrée.">Activer les gestes</button>
+    <button draggable="true" data-module="meteo"><strong>Météo</strong><span class="apercu" id="ap-meteo">Chargement…</span></button>
+  </aside>
+  <section class="station" aria-label="Commandes mains libres">
+    <canvas id="noyau" width="600" height="600" aria-hidden="true"></canvas>
+    <p id="activite" role="status">En veille</p>
+    <div id="detail" hidden><h2 id="titre-module" tabindex="-1"></h2><canvas class="squelette" width="640" height="420" hidden></canvas><div id="contenu-module"></div><button id="agir-module" hidden>Demander à ORIS</button> <button id="fermer-module">Fermer</button></div>
+    <p id="voix-active" role="status"></p>
+    
+  </section>
+  <aside class="modules droite" aria-label="Organisation et messages"><button draggable="true" data-module="agenda"><strong>Agenda</strong><span class="apercu" id="ap-agenda">Chargement…</span></button><button draggable="true" data-module="taches"><strong>Tâches</strong><span class="apercu" id="ap-taches">Chargement…</span></button><button draggable="true" data-module="mails"><strong>Gmail</strong><span class="apercu" id="ap-mails">Chargement…</span></button><button draggable="true" data-module="whatsapp"><strong>WhatsApp</strong><span class="apercu" id="ap-whatsapp">Chargement…</span></button></aside>
+  <main id="vue"></main>
+  <form id="f">
+    <button type="button" id="micro" class="micro" title="Parler (ou maintenir Espace hors du champ de texte)">Parler</button>
+    <input id="txt" type="text" placeholder="Écris ou parle à ORIS…" autocomplete="off">
+    <button class="envoi">Envoyer</button>
+  </form>
+
+</div>
+<script>
+let impulsion = -Infinity;
+function animerAction() { impulsion = performance.now(); dessinerNoyau(impulsion); }
+const noyau = document.getElementById("noyau");
+const ctx = noyau.getContext("2d");
+const mouvementReduit = matchMedia("(prefers-reduced-motion: reduce)");
+const particules = Array.from({length:560}, (_,i) => {
+  const y = 1 - 2*(i+.5)/560, rayon = Math.sqrt(1-y*y), angle=i*2.39996323;
+  return [rayon*Math.cos(angle), y, rayon*Math.sin(angle)];
+});
+let imageNoyau;
+function dessinerNoyau(ms) {
+  cancelAnimationFrame(imageNoyau);
+  if(document.hidden || !ctx.canvas.getClientRects().length) return;
+  const fixe=mouvementReduit.matches, angle=fixe ? .3 : ms*.00012;
+  const ecoute=document.getElementById("micro").classList.contains("rec");
+  const onde=Math.min(1,(ms-impulsion)/1500);
+  const label=document.getElementById("activite");
+  const statut=ecoute ? "À l’écoute" : onde<1 ? "Action exécutée" : "En veille";
+  if(label.textContent!==statut) label.textContent=statut;
+  ctx.clearRect(0,0,600,600);
+  const halo=ctx.createRadialGradient(300,300,10,300,300,270);
+  halo.addColorStop(0,"#e4ffff");halo.addColorStop(.09,"#82f4ff");halo.addColorStop(.24,"#206b84");halo.addColorStop(.6,"#10344c");halo.addColorStop(1,"transparent");
+  ctx.fillStyle=halo; ctx.fillRect(0,0,600,600);
+  const positions=particules.map(([x,y,z])=>{
+    const profondeur=x*Math.sin(angle)+z*Math.cos(angle);
+    const echelle=175/(1-.16*profondeur);
+    return [300+(x*Math.cos(angle)-z*Math.sin(angle))*echelle,300+y*echelle,profondeur];
+  });
+  positions.forEach(([x,y,z],i)=>{
+    const actif=onde<1 && Math.abs((y-120)/360-onde)<.17;
+    ctx.globalAlpha=actif ? 1 : .48+.35*z;
+    ctx.fillStyle=actif ? "#ffce83" : ecoute ? "#94ffe3" : "#72e9ff";
+    ctx.beginPath();ctx.arc(x,y,1.65+.8*z,0,2*Math.PI);ctx.fill();
+    if(i>=34 && (actif || i%2===0)){
+      ctx.strokeStyle=ctx.fillStyle;ctx.globalAlpha*=.55;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(...positions[i-34].slice(0,2));ctx.stroke();
+    }
+  });
+  ctx.globalAlpha=.55;
+  ctx.strokeStyle="#63c5df";
+  for(const inclinaison of [-.28,.58]){
+    ctx.beginPath();
+    ctx.ellipse(300,300,246,74,inclinaison,0,2*Math.PI);
+    ctx.stroke();
+  }
+  ctx.globalAlpha=.7;ctx.strokeStyle="#378da7";
+  for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(300,300,211+8*i,angle+i*2,angle+i*2+Math.PI*(i===1?1.8:.66));ctx.stroke()}
+  ctx.globalAlpha=1;
+  if(!document.hidden && !fixe) imageNoyau=requestAnimationFrame(dessinerNoyau);
+}
+function actualiserNoyau(){dessinerNoyau(performance.now())}
+document.addEventListener("visibilitychange",actualiserNoyau);
+mouvementReduit.addEventListener("change",actualiserNoyau);
+new MutationObserver(actualiserNoyau).observe(document.getElementById("micro"),{attributes:true,attributeFilter:["class"]});
+actualiserNoyau();
+const $ = s => document.querySelector(s);
+let vue = "conv", conv = [], dernierNotif = 0, enregistreur = null, morceaux = [];
+const esc = s => (s ?? "").toString().replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function api(chemin, opts = {}) {
+  const r = await fetch(chemin, { credentials: "same-origin", ...opts });
+  if (r.status === 401) { const e = $("#etat"); e.textContent = "Jeton manquant : ouvre ORIS via ORIS.cmd"; e.className = "puce ko"; throw new Error("accès refusé"); }
+  if (!r.ok) throw new Error("erreur " + r.status);
+  return r.json();
+}
+
+function ajouter(qui, texte, extra = {}) { conv.push({ qui, texte, ...extra }); if (vue === "conv") rendre(); }
+
+function rendre() {
+  const v = $("#vue");
+  v.innerHTML = conv.length ? conv.map(m => `<div class="msg ${m.qui}${m.notif ? " notif" : ""}">${esc(m.texte)}`
+    + (m.details ? `<details ${m.ouvert ? "open" : ""}><summary>Détails</summary><pre>${esc(m.details)}</pre></details>` : "")
+    + (m.conf ? `<div class="conf"><button class="oui" ${m.conf.fait ? "disabled" : ""} onclick="repondreConf(${m.conf.id}, true)">Confirmer</button><button ${m.conf.fait ? "disabled" : ""} onclick="repondreConf(${m.conf.id}, false)">Annuler</button></div>` : "")
+    + (m.meta ? `<div class="meta">${esc(m.meta)}</div>` : "") + `</div>`).join("")
+    : `<p class="conversation-vide">Aucun message.</p>`;
+  v.scrollTop = v.scrollHeight;
+}
+
+const dateCourte = iso => new Date(iso).toLocaleString("fr-FR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+
+async function vueRappels() {
+  const rs = await api("/api/rappels");
+  if(vue!=="rappels") return;
+  $("#vue").innerHTML = rs.length ? `<h2>Rappels</h2><table>${rs.map(r => `<tr><td>#${r.id}</td><td>${dateCourte(r.echeance)}</td><td>${esc(r.texte)}</td><td>${r.statut.replace("_", " ")}</td><td>${r.statut === "en_attente" ? `<button onclick="annulerRappel(${r.id})">Annuler</button>` : ""}</td></tr>`).join("")}</table>` : "<p class='aide'>Aucun rappel.</p>";
+}
+async function annulerRappel(id) { await api(`/api/rappels/${id}`, { method: "DELETE" }); vueRappels(); }
+
+async function vueMemoire() {
+  const ms = await api("/api/memoire");
+  if(vue!=="memoire") return;
+  $("#vue").innerHTML = `<h2>Mémoire</h2><p class="aide">Souvenirs validés : seul ce que tu demandes explicitement (« retiens que… ») est enregistré ici.</p><table>${ms.map(m => `<tr data-id="${m.id}"><td>#${m.id}</td><td>${m.categorie}</td><td>${esc(m.contenu)}</td><td><button onclick="modifierMemoire(${m.id})">Modifier</button><button onclick="supprimerMemoire(${m.id})">Supprimer</button></td></tr>`).join("")}</table>`;
+}
+function modifierMemoire(id) {
+  const td = document.querySelector(`tr[data-id="${id}"]`).children[2]; const ancien = td.textContent;
+  td.innerHTML = `<input type="text" style="width:100%">`; const inp = td.querySelector("input"); inp.value = ancien; inp.focus();
+  inp.onkeydown = async e => {
+    if (e.key === "Enter") { await api(`/api/memoire/${id}`, { method: "PUT", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ contenu: inp.value }) }); vueMemoire(); }
+    if (e.key === "Escape") vueMemoire();
+  };
+}
+async function supprimerMemoire(id) { await api(`/api/memoire/${id}`, { method: "DELETE" }); vueMemoire(); }
+
+async function vueJournal() {
+  const js = await api("/api/journal?n=100");
+  if(vue!=="journal") return;
+  $("#vue").innerHTML = `<h2>Journal</h2><table>${js.map(j => `<tr><td>${new Date(j.ts).toLocaleString("fr-FR")}</td><td>${j.ok ? "" : "⚠ "}${esc(j.action)}</td><td>${esc(j.detail)}</td></tr>`).join("")}</table>`;
+}
+
+const vues = { conv: rendre, rappels: vueRappels, memoire: vueMemoire, journal: vueJournal };
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  document.querySelectorAll("nav button").forEach(x => x.classList.remove("on")); b.classList.add("on");
+  ouvrirModule("");
+  vue = b.dataset.vue;
+  document.querySelector(".app").dataset.page=vue;
+  actualiserNoyau();
+  $("#vue").textContent="Chargement…";
+  const page=vue;
+  vues[vue]().catch(() => {if(vue===page) $("#vue").textContent="Lecture indisponible."});
+});
+
+let lecture = null;
+function jouer(url, auDebut, question=false) {
+  if (!url || !$("#lire").checked) return;
+  lecture?.pause();
+  const audio = new Audio(url);
+  lecture = audio;
+  if (auDebut) audio.addEventListener("playing", auDebut, { once: true });
+  audio.onerror = () => { if (lecture === audio) { lecture = null; presence(); } };
+  audio.onended = async () => {
+    if (lecture !== audio) return;
+    lecture = null;
+    await presence();
+    if (question && !lecture && !microCoupe && !modeDiscret && !enregistreur && !document.hidden) {
+      try { await api("/api/ecouter?action=suite", {method:"POST"}); }
+      catch(e) { ajouter("oris", "Micro indisponible : " + e.message); }
+    }
+  };
+  presence().then(() => window.orisMedia.output(audio).catch(() => ajouter("oris","Sortie choisie indisponible · lecture sur la sortie par défaut."))).then(() => audio.play()).catch(() => audio.onerror());
+}
+
+function afficherReponse(r, t0) {
+  if (r.transcription !== undefined && r.transcription !== null) ajouter("moi", r.transcription || "(rien entendu)");
+  const conf = r.donnees && r.donnees.confirmation ? { id: r.donnees.confirmation.id, fait: false } : null;
+  const mesures = r.mesures || {};
+  const etapes = [["dictee_ms", "dictée"], ["traitement_ms", "traitement"], ["synthese_ms", "synthèse"]]
+    .filter(([cle]) => cle in mesures).map(([cle, nom]) => nom + " " + (mesures[cle] / 1000).toFixed(1) + " s");
+  const delai = () => ((performance.now() - t0) / 1000).toFixed(1) + " s";
+  ajouter("oris", r.texte, { details: r.details, conf, ouvert: !!conf || r.intention === "mail.brouillon" || r.intention === "documents.recherche" || (r.intention || "").startsWith("transfert"),
+    meta: [r.moteur, r.intention, "réponse " + delai(), ...etapes].filter(Boolean).join(" · ") });
+  const message = conv[conv.length - 1];
+  jouer(r.audio, () => {
+    message.meta += " · début audio " + delai();
+    if (vue === "conv") rendre();
+  }, r.texte.trimEnd().endsWith("?"));
+}
+
+// Écriture externe : rien n'est fait tant que Romain n'a pas cliqué « Confirmer » (ou dit « oui, envoie »).
+async function repondreConf(id, oui) {
+  conv.forEach(m => { if (m.conf && m.conf.id === id) m.conf.fait = true; }); rendre();
+  try {
+    const r = await api(`/api/confirmations/${id}/${oui ? "confirmer" : "refuser"}`, { method: "POST" });
+    if (oui && r.ok) { actualiserModules(); animerAction(); setTimeout(actualiserNoyau, 1510); }
+    ajouter("oris", r.texte, { conf: r.confirmation ? {id:r.confirmation.id, fait:false} : null,
+      details:r.confirmation?.apercu, ouvert:!!r.confirmation, meta: oui ? (r.ok ? "action exécutée" : "échec") : "annulé" });
+  } catch (err) { ajouter("oris", "Erreur : " + err.message); }
+}
+async function action(chemin, corps) {
+  try {
+    const r = await api(chemin, { method: "POST", headers: {"Content-Type":"application/json"}, body: corps ? JSON.stringify(corps) : undefined });
+    if (r.texte) ajouter("oris", r.texte); else if ("discret" in r) ajouter("oris", r.discret ? "Mode discret : je n'écoute plus et je ne parle plus." : "Je suis de nouveau disponible."); etat();
+  } catch (err) { ajouter("oris", "Erreur : " + err.message); }
+}
+let gestesActifs = false, modeDiscret = false;
+
+$("#f").onsubmit = async e => {
+  e.preventDefault(); const t = $("#txt").value.trim(); if (!t) return;
+  if(vue!=="conv" || moduleActif) document.querySelector('[data-vue="conv"]').click();
+  $("#txt").value = ""; ajouter("moi", t); const t0 = performance.now();
+  try { afficherReponse(await api("/api/chat", { method: "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify({ texte: t, voix: $("#lire").checked }) }), t0); }
+  catch (err) { ajouter("oris", "Erreur : " + err.message); }
+};
+
+async function demarrerMicro() {
+  if (enregistreur || microCoupe) return;
+  const flux = await window.orisMedia.microphone();
+  if(microCoupe || enregistreur){flux.getTracks().forEach(t=>t.stop());return}
+  const rec = new MediaRecorder(flux); enregistreur = rec; morceaux = [];
+  rec.ondataavailable = e => morceaux.push(e.data);
+  rec.onstop = async () => {
+    flux.getTracks().forEach(t => t.stop()); $("#micro").classList.remove("rec");
+    if(rec.abandonne || microCoupe){enregistreur=null;return}
+    const fd = new FormData(); fd.append("audio", new Blob(morceaux, { type: rec.mimeType }), "voix.webm");
+    enregistreur = null; const t0 = performance.now();
+    try { afficherReponse(await api("/api/voice?voix=" + $("#lire").checked, { method: "POST", body: fd }), t0); } catch (err) { ajouter("oris", "Erreur : " + err.message); }
+  };
+  rec.start(); presence(); $("#micro").classList.add("rec");
+}
+function arreterMicro() { if (enregistreur && enregistreur.state === "recording") enregistreur.stop(); }
+$("#micro").onclick = () => enregistreur ? arreterMicro() : demarrerMicro().catch(e => ajouter("oris", "Micro indisponible : " + e.message));
+const horsChamp = () => document.activeElement !== $("#txt") && document.activeElement?.tagName !== "INPUT";
+document.addEventListener("keydown", e => { if (e.code === "Space" && horsChamp() && !e.repeat) { e.preventDefault(); demarrerMicro().catch(() => {}); } });
+document.addEventListener("keyup", e => { if (e.code === "Space" && horsChamp()) { e.preventDefault(); arreterMicro(); } });
+
+async function sonder() {
+  try {
+    for (const n of await api(`/api/notifs?depuis=${dernierNotif}`)) { dernierNotif = Math.max(dernierNotif, n.id); ajouter("oris", `${n.titre}\n${n.texte}`, { notif: true }); }
+  } catch {}
+}
+async function etat() {
+  try {
+    const s = await api("/api/etat");
+    const p = (ok, nom) => `<span class="puce ${ok ? "ok" : "ko"}">${esc(nom)}</span>`;
+    $("#etat").outerHTML = `<span id="etat" style="display:flex;gap:6px;flex-wrap:wrap">${p(s.llm_local.ok, "IA locale " + s.llm_local.modele)}${p(s.agenda, "Agenda")}${p(s.google, "Google")}${p(s.notion, "Notion")}${p(!!s.cloud.actif, "Cloud : " + (s.cloud.actif || "désactivé"))}${p(s.transfert, "Transfert")}${p(s.ecoute_raccourci.active, "Raccourci " + s.ecoute_raccourci.touches)}</span>`;
+    modeDiscret = s.mode.discret; const md = $("#mode");
+    md.textContent = s.mode.discret ? "Mode discret" : "Disponible"; md.setAttribute("aria-pressed",String(s.mode.discret));
+    md.classList.toggle("on", !s.mode.discret);
+    gestesActifs = s.gestes; const g = $("#gestes"); g.textContent = s.gestes ? "Couper la caméra" : "Activer la caméra"; g.classList.toggle("on", s.gestes);
+  } catch {}
+}
+const station = $(".station"), detail = $("#detail");
+let moduleActif = "", dernierSuivi = {};
+let microCoupe=true, changementMicro=false;
+function afficherMicro(coupe){
+  microCoupe=coupe;
+  if(coupe && enregistreur){
+    enregistreur.abandonne=true;
+    enregistreur.stream.getTracks().forEach(t=>t.stop());
+    arreterMicro();
+  }
+  $("#micro").disabled=coupe;
+  $("#couper-micro").textContent=coupe?"Réactiver le micro":"Couper le micro";
+  $("#couper-micro").disabled=changementMicro;
+}
+$("#couper-micro").onclick=async()=>{
+  changementMicro=true;
+  const cible=!microCoupe;
+  if(cible) afficherMicro(true);
+  try{await api("/api/micro?coupe="+cible,{method:"POST"})}
+  catch(e){ajouter("oris",e.message)}
+  finally{changementMicro=false;await presence()}
+};
+async function presence(){
+  try {
+    const r = await api("/api/presence?visible="+!document.hidden+"&silencieux="+Boolean(enregistreur || lecture),{method:"POST"});
+    if(!changementMicro) afficherMicro(Boolean(r.coupe));
+    $("#voix-active").textContent = r.coupe ? "Micro coupé" : r.ecoute ? "Dites « ORIS »" : "Écoute automatique désactivée";
+  } catch { $("#voix-active").textContent = "Écoute indisponible"; }
+}
+setInterval(presence,1500); document.addEventListener("visibilitychange",presence); presence();
+function tracerMain(canvas, points){
+  const c=canvas.getContext("2d"), w=canvas.width,h=canvas.height;
+  c.clearRect(0,0,w,h);
+  c.strokeStyle="#26495d"; c.lineWidth=1;
+  for(const x of [10,w-10]) for(const y of [10,h-10]){
+    c.beginPath(); c.moveTo(x+(x<w/2?12:-12),y); c.lineTo(x,y); c.lineTo(x,y+(y<h/2?12:-12)); c.stroke();
+  }
+  if(!points?.length){
+    c.save();c.translate(w/2,h/2);c.scale(h/140,h/140);
+    c.strokeStyle="#376278";c.lineWidth=2;c.lineJoin="round";
+    c.beginPath(); c.moveTo(-14,44);c.lineTo(-40,7);c.quadraticCurveTo(-43,-2,-35,0);c.lineTo(-21,13);
+    for(const [x,y] of [[-21,-30],[-10,-40],[1,-34],[12,-24]]){
+      c.lineTo(x,y);c.quadraticCurveTo(x+4,y-7,x+8,y);c.lineTo(x+9,-4);
+    }
+    c.quadraticCurveTo(22,23,12,44);c.closePath();c.stroke();
+    c.beginPath();c.ellipse(0,15,12,6,-.7,0,Math.PI*2);c.stroke();c.restore();return;
+  }
+  const traces=points.map(([x,y,z])=>[-x/(1+z*2),y/(1+z*2),z]);
+  const xs=traces.map(p=>p[0]), ys=traces.map(p=>p[1]);
+  const milieu=a=>(Math.min(...a)+Math.max(...a))/2;
+  const k=Math.min(w/(Math.max(...xs)-Math.min(...xs)+.025),h/(Math.max(...ys)-Math.min(...ys)+.025));
+  const pts=traces.map(([x,y,z])=>[w/2+(x-milieu(xs))*k,h/2+(y-milieu(ys))*k,z]);
+  c.lineWidth=w/150;c.strokeStyle="#4293ad";
+  for(const chaine of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]]){
+    c.beginPath();chaine.forEach((n,i)=>c[i?"lineTo":"moveTo"](pts[n][0],pts[n][1]));c.stroke();
+  }
+  for(const [x,y,z] of pts){c.beginPath();c.fillStyle="#91f6ff";c.arc(x,y,Math.max(2,w*.011*(1-z*6)),0,2*Math.PI);c.fill()}
+}
+async function suivre(){
+  try{dernierSuivi=gestesActifs&&!document.hidden ? await api("/api/main") : {}}
+  catch{dernierSuivi={}}
+  for(const c of document.querySelectorAll(".squelette")) tracerMain(c,dernierSuivi.points);
+  $("#suivi").textContent=!gestesActifs?"Caméra arrêtée":(dernierSuivi.erreur || dernierSuivi.diagnostic || (dernierSuivi.points?.length?dernierSuivi.geste:"Aucune main détectée"));
+  if(moduleActif==="main") $("#contenu-module").textContent=$("#suivi").textContent;
+  setTimeout(suivre,gestesActifs&&!document.hidden?85:700);
+}
+suivre();
+const modules={
+  meteo:{nom:"Météo",vide:"Aucune prévision."},
+  agenda:{nom:"Agenda",vide:"Aucun événement cette semaine.",action:"Créer un événement "},
+  taches:{nom:"Tâches",vide:"Aucune tâche ouverte.",action:"Ajouter une tâche "},
+  mails:{nom:"Gmail",vide:"Boîte de réception vide.",action:"Préparer un mail "},
+  whatsapp:{nom:"WhatsApp",vide:"Aucun message synchronisé."}
+};
+const donnees=new Map(), chargements=new Map();
+function afficherModule(id){
+  const fiche=modules[id], resultat=donnees.get(id);
+  const lignes=resultat?.lignes || [];
+  const etat=resultat?.erreur || (resultat ? fiche.vide : "Chargement…");
+  document.getElementById("ap-"+id).textContent=lignes.length ? lignes.slice(0,2).map(l=>l.titre).join("\n") : etat;
+  if(moduleActif!==id) return;
+  const contenu=$("#contenu-module");
+  if(!lignes.length){contenu.textContent=etat;return}
+  let dernierJour="";
+  contenu.replaceChildren(...lignes.map(l=>{
+    const article=document.createElement("article"),titre=document.createElement(l.id?"button":"strong");
+    titre.textContent=l.titre;article.append(titre);
+    const note=document.createElement("small");note.textContent=l.detail || "";article.append(note);
+    if(id==="taches" || id==="agenda"){
+      const commande=l.commande;
+      if(commande){
+        const bouton=document.createElement("button");bouton.textContent="Préparer";
+        bouton.onclick=()=>{
+          document.querySelector('[data-vue="conv"]').click();
+          $("#txt").value=commande;
+          if(commande.endsWith("avec ")) $("#txt").focus();
+          else $("#f").requestSubmit();
+        };
+        article.append(bouton);
+      }
+    }
+    if(id==="agenda"){
+      const [jour,heure]=(l.detail || "").split(" · ");
+      if(heure){
+        note.textContent=heure;
+        const groupe=document.createDocumentFragment();
+        if(jour!==dernierJour){
+          const date=document.createElement("h3");
+          date.textContent=jour;
+          groupe.append(date);
+          dernierJour=jour;
+        }
+        groupe.append(article);
+        return groupe;
+      }
+    }
+    if(l.id){
+      let corps;
+      titre.setAttribute("aria-expanded","false");
+      titre.onclick=async()=>{
+        const ouvrir=titre.getAttribute("aria-expanded")==="false";
+        titre.setAttribute("aria-expanded",String(ouvrir));
+        if(!ouvrir){note.textContent=l.detail || "";return}
+        if(corps!==undefined){note.textContent=corps;return}
+        titre.disabled=true;
+        note.textContent="Ouverture du message…";
+        try{
+          const message=await api("/api/messages/gmail/"+encodeURIComponent(l.id));
+          corps=message.texte;
+          note.textContent=corps;
+        }catch{
+          note.textContent="Lecture indisponible. Appuie pour réessayer.";
+          titre.setAttribute("aria-expanded","false");
+        }finally{titre.disabled=false}
+      };
+    }
+    return article;
+  }));
+}
+async function chargerModule(id){
+  if(chargements.has(id)) return;
+  chargements.set(id,true);
+  try{
+    const r=await fetch(id==="meteo"?"/api/meteo/module":"/api/modules/"+id,{cache:"no-store"});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw Error(typeof e.detail==="string"?e.detail:"Service indisponible")}
+    const lignes=await r.json();
+    const nouvelles=id==="meteo"?lignes.map(titre=>({titre})):lignes;
+    if(JSON.stringify(donnees.get(id)?.lignes)===JSON.stringify(nouvelles)) return;
+    donnees.set(id,{lignes:nouvelles});
+    afficherModule(id);
+  }catch(e){donnees.set(id,{erreur:e.message==="Failed to fetch"?"Connexion indisponible":e.message});afficherModule(id)}
+  finally{chargements.delete(id)}
+}
+function actualiserModules(){
+  if(!document.hidden) Object.keys(modules).forEach(chargerModule);
+}
+function ouvrirModule(id){
+  if(id && vue!=="conv") document.querySelector('[data-vue="conv"]').click();
+  detail.dataset.module=id;
+  document.querySelectorAll("[data-module][draggable]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.module===id)));
+  moduleActif=id;detail.hidden=!id;$("#noyau").hidden=Boolean(id);$("#activite").hidden=Boolean(id);
+  actualiserNoyau();
+  detail.querySelector("canvas").hidden=id!=="main";
+  $("#titre-module").textContent=modules[id]?.nom || "Suivi de la main";
+  $("#agir-module").hidden=!modules[id]?.action;
+  $("#agir-module").textContent={agenda:"Créer un événement",taches:"Ajouter une tâche",mails:"Rédiger un mail"}[id] || "";
+  $("#contenu-module").replaceChildren();
+  if(modules[id]){afficherModule(id);chargerModule(id)}
+}
+$("#agir-module").onclick=()=>{
+  const champ=$("#txt");champ.value=modules[moduleActif].action;champ.focus();
+};
+actualiserModules();setInterval(actualiserModules,60000);
+document.addEventListener("visibilitychange",actualiserModules);
+for(const carte of document.querySelectorAll("[data-module]")){
+  carte.onclick=()=>{
+    ouvrirModule(carte.dataset.module);
+    $("#titre-module").focus();
+  };
+  carte.ondragstart=e=>e.dataTransfer.setData("application/oris-module",carte.dataset.module);
+  carte.ondragend=()=>station.classList.remove("survol");
+}
+station.ondragover=e=>{if(e.dataTransfer.types.includes("application/oris-module")){e.preventDefault();station.classList.add("survol")}};
+station.ondragleave=()=>station.classList.remove("survol");
+station.ondrop=e=>{e.preventDefault();station.classList.remove("survol");const id=e.dataTransfer.getData("application/oris-module");if(id==="main" || Object.hasOwn(modules,id)) ouvrirModule(id)};
+$("#fermer-module").onclick=()=>{
+  const origine=moduleActif;
+  ouvrirModule("");
+  document.querySelector(`button[data-module="${origine}"]`)?.focus();
+};
+rendre(); etat(); sonder(); setInterval(sonder, 4000); setInterval(etat, 60000);
+</script>
+<details style="margin:1rem"><summary>Réécrire une dictée</summary>
+<label>Texte original<br>
+<textarea id="dictee-source" rows="5" style="width:100%"></textarea></label>
+<select id="dictee-style" aria-label="Style"><option value="fidele">Fidèle</option><option value="naturel">Naturel / amis</option><option value="professionnel">Professionnel</option><option value="mail">Mail</option></select>
+<button type="button" id="dictee-go">Réécrire</button><span id="dictee-etat" role="status"></span>
+<label><br>Version proposée<br><textarea id="dictee-resultat" rows="5" style="width:100%"></textarea></label>
+</details>
+<script>
+document.getElementById("dictee-go").onclick = async function () {
+  const champ = id => document.getElementById("dictee-" + id);
+  const texte = champ("source").value;
+  if (!texte.trim()) return;
+  this.disabled = true;
+  champ("etat").textContent = " Réécriture en cours…";
+  try {
+    const reponse = await fetch("/api/dictee/reecrire", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({texte, style:champ("style").value})});
+    if (!reponse.ok) throw new Error();
+    const corps = await reponse.json();
+    champ("resultat").value = corps.texte;
+    champ("etat").textContent = corps.avertissements && corps.avertissements.length ? " À vérifier : " + corps.avertissements.join(" ; ") : "";
+  } catch { champ("etat").textContent = " Réécriture indisponible. Ton original est conservé."; }
+  finally { this.disabled = false; }
+};
+</script>
+<details id="biblio" style="margin:1rem"><summary>Bibliothèque</summary>
+
+<div id="biblio-liste" role="status">Chargement…</div>
+<form id="biblio-ajout" style="margin-top:.5rem"><input id="b-entendu" placeholder="Forme entendue (facultatif)" aria-label="Forme entendue"> →
+<input id="b-voulu" placeholder="Orthographe voulue" aria-label="Orthographe voulue" required>
+<input id="b-contexte" placeholder="Contexte (si mot courant)" aria-label="Contexte"> <button>Ajouter</button> <span id="b-etat" role="status"></span></form>
+</details>
+<script>
+(function () {
+  const e = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  async function charger() {
+    try {
+      const d = await (await fetch("/api/bibliotheque")).json();
+      const termes = d.termes.map(t => `<li>${t.entendu ? e(t.entendu) + " → " : "mot : "}<strong>${e(t.voulu)}</strong>${t.contexte.length ? " <em>(contexte : " + e(t.contexte.join(", ")) + ")</em>" : ""} <button data-t="${e(t.id)}" type="button">Supprimer</button></li>`).join("");
+      const ex = d.exemples.map(x => `<li>[${e(x.mode)}] « ${e(x.version.slice(0, 80))} » <button data-x="${e(x.id)}" type="button">Effacer</button></li>`).join("");
+      document.getElementById("biblio-liste").innerHTML = `<p>${d.termes.length} mot(s) et correction(s) :</p><ul>${termes}</ul><p>${d.exemples.length} exemple(s) de rédaction :</p><ul>${ex || "<li>aucun</li>"}</ul>`;
+    } catch { document.getElementById("biblio-liste").textContent = "Bibliothèque indisponible."; }
+  }
+  document.getElementById("biblio-liste").onclick = async ev => {
+    const t = ev.target.dataset.t, x = ev.target.dataset.x;
+    if (t) await fetch("/api/bibliotheque/termes/" + t, {method: "DELETE"});
+    if (x) await fetch("/api/bibliotheque/exemples/" + x, {method: "DELETE"});
+    if (t || x) charger();
+  };
+  document.getElementById("biblio-ajout").onsubmit = async ev => {
+    ev.preventDefault();
+    const r = await fetch("/api/bibliotheque/termes", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({
+      voulu: document.getElementById("b-voulu").value, entendu: document.getElementById("b-entendu").value, contexte: document.getElementById("b-contexte").value})});
+    const etat = document.getElementById("b-etat");
+    if (r.ok) { etat.textContent = " Ajouté."; ev.target.reset(); charger(); }
+    else { const d = (await r.json()).detail; etat.textContent = " " + (d && d.message || "Refusé."); }
+  };
+  document.getElementById("biblio").addEventListener("toggle", charger, {once: true});
+})();
+</script>
+</body>
+</html>
